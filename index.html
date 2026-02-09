@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator PLTS Surya Indonesia</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(to bottom, #1e88e5, #90caf9);
+    min-height: 100vh;
+}
+
+/* ☀️ Matahari */
+.sun {
+    position: fixed;
+    top: 30px;
+    left: 30px;
+    width: 90px;
+    height: 90px;
+    background: radial-gradient(circle, #fff176, #fbc02d);
+    border-radius: 50%;
+    box-shadow: 0 0 40px rgba(255,235,59,0.9);
+    animation: pulse 3s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* Container */
+.container {
+    width: 640px;
+    max-width: 95%;
+    margin: 90px auto;
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+}
+
+/* Panel Surya */
+.panel {
+    width: 130px;
+    height: 70px;
+    margin: 0 auto 15px;
+    background: repeating-linear-gradient(
+        90deg,
+        #0d47a1,
+        #0d47a1 12px,
+        #1565c0 12px,
+        #1565c0 24px
+    );
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+}
+
+.panel::after {
+    content: "";
+    position: absolute;
+    width: 40px;
+    height: 100%;
+    background: rgba(255,255,255,0.4);
+    left: -50px;
+    animation: shine 2.5s infinite;
+}
+
+@keyframes shine {
+    from { left: -50px; }
+    to { left: 150px; }
+}
+
+/* Kalkulator */
+.calc {
+    text-align: center;
+    font-size: 42px;
+    animation: float 2s ease-in-out infinite;
+    margin-bottom: 10px;
+}
+
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0); }
+}
+
+h2 {
+    text-align: center;
+    color: #0d47a1;
+}
+
+p {
+    text-align: center;
+    color: #444;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 6px;
+    border: 1px solid #bbb;
+    font-size: 14px;
+}
+
+button {
+    margin-top: 25px;
+    background: linear-gradient(to right, #d32f2f, #388e3c);
+    color: white;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.back {
+    background: #eeeeee;
+    color: #0d47a1;
+    margin-top: 10px;
+}
+
+.step {
+    display: none;
+}
+
+.hasil {
+    background: #e3f2fd;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 6px solid #1976d2;
+    line-height: 1.6;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #555;
+}
+
+/* ========================= */
+/* 📱 AUTO MOBILE DETECTION */
+/* ========================= */
+@media (max-width: 768px) {
+
+    .sun {
+        width: 60px;
+        height: 60px;
+        top: 15px;
+        left: 15px;
+    }
+
+    .container {
+        margin: 70px 12px;
+        padding: 22px;
+    }
+
+    .panel {
+        width: 105px;
+        height: 55px;
+    }
+
+    .calc {
+        font-size: 32px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    p {
+        font-size: 14px;
+    }
+
+    input, select, button {
+        font-size: 15px;
+        padding: 12px;
+    }
+
+    .hasil {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sun"></div>
+
+<div class="container">
+
+<!-- STEP 1 -->
+<div class="step" id="step1" style="display:block">
+    <div class="panel"></div>
+    <div class="calc">🧮</div>
+    <h2>Kalkulator PLTS Surya</h2>
+    <p>
+        Aplikasi interaktif untuk menghitung kebutuhan
+        <b>Pembangkit Listrik Tenaga Surya (PLTS)</b>
+        rumah tangga di Indonesia.
+    </p>
+    <button onclick="nextStep(2)">Mulai</button>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="step2">
+    <h2>Kebutuhan Energi Rumah</h2>
+    <label>Beban Energi Harian (Wh/hari)</label>
+    <input type="number" id="beban" placeholder="Contoh: 2400">
+    <button onclick="validasiBeban()">Lanjut</button>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="step3">
+    <h2>Spesifikasi Sistem PLTS</h2>
+
+    <label>Jenis Panel Surya</label>
+    <select id="jenisPanel">
+        <option value="Monocrystalline">Monocrystalline</option>
+        <option value="Polycrystalline">Polycrystalline</option>
+    </select>
+
+    <label>Kapasitas Panel (Wp)</label>
+    <select id="kapasitasPanel">
+        <option value="50">50 Wp</option>
+        <option value="100">100 Wp</option>
+        <option value="200">200 Wp</option>
+    </select>
+
+    <label>Jam Penyinaran Matahari (PSH)</label>
+    <input type="number" step="0.1" id="psh" placeholder="Contoh: 4.5">
+
+    <button class="back" onclick="nextStep(2)">⬅ Kembali</button>
+    <button onclick="hitungPLTS()">Hitung Rekomendasi</button>
+</div>
+
+<!-- STEP 4 -->
+<div class="step" id="step4">
+    <h2>Rekomendasi Sistem PLTS</h2>
+    <div class="hasil" id="output"></div>
+    <button onclick="location.reload()">Hitung Ulang</button>
+</div>
+
+<div class="footer">
+    © Kalkulator Panel Surya by Wahdan Abdul
+</div>
+
+</div>
+
+<script>
+function nextStep(step) {
+    document.querySelectorAll(".step").forEach(el => el.style.display = "none");
+    document.getElementById("step" + step).style.display = "block";
+}
+
+function validasiBeban() {
+    const beban = document.getElementById("beban").value;
+    if (beban === "" || beban <= 0) {
+        alert("harap input data terlebih dahulu yaa!!");
+        return;
+    }
+    nextStep(3);
+}
+
+function hitungPLTS() {
+    const energiWh = parseFloat(document.getElementById("beban").value);
+    const jenisPanel = document.getElementById("jenisPanel").value;
+    const wp = parseInt(document.getElementById("kapasitasPanel").value);
+    const psh = parseFloat(document.getElementById("psh").value);
+
+    if (!psh || psh <= 0) {
+        alert("Mohon lengkapi seluruh data!");
+        return;
+    }
+
+    const efisiensi = jenisPanel === "Monocrystalline" ? 0.70 : 0.80;
+
+    const totalWp = energiWh / (psh * efisiensi);
+    const jumlahPanel = Math.ceil(totalWp / wp);
+
+    const produksiHarian = (jumlahPanel * wp * psh * efisiensi) / 1000;
+    const produksiBulanan = produksiHarian * 30;
+
+    const kapasitasBaterai = (12 * 100) / 1000;
+    const jumlahBaterai = Math.ceil(((energiWh / 1000) * 2) / kapasitasBaterai);
+
+    const totalEnergiBaterai = jumlahBaterai * kapasitasBaterai;
+
+    const inverter = Math.ceil((energiWh / 24) * 1.25);
+
+    document.getElementById("output").innerHTML = `
+        <b>Jenis Panel Surya:</b> ${jenisPanel}<br><br>
+
+        <b>1. Produksi Energi Panel</b><br>
+        Harian: <b>${produksiHarian.toFixed(2)} kWh/hari</b><br>
+        Bulanan: <b>${produksiBulanan.toFixed(2)} kWh/bulan</b><br><br>
+
+        <b>2. Konsumsi Energi Rumah</b><br>
+        ${(energiWh/1000).toFixed(2)} kWh/hari<br><br>
+
+        <b>3. Panel Surya</b><br>
+        Total kebutuhan: ${totalWp.toFixed(1)} Wp<br>
+        Jumlah panel ${wp} Wp: <b>${jumlahPanel} unit</b><br><br>
+
+        <b>4. Sistem Baterai</b><br>
+        Jumlah baterai: <b>${jumlahBaterai} unit</b><br>
+        Total energi tersimpan: <b>${totalEnergiBaterai.toFixed(2)} kWh</b><br><br>
+
+        <b>5. Inverter</b><br>
+        Minimal: <b>${inverter} Watt</b>
+    `;
+    nextStep(4);
+}
+</script>
+
+</body>
+</html>
